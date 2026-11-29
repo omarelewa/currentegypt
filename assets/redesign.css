@@ -233,6 +233,7 @@ a{text-decoration:none;color:inherit}
 .cta p{color:var(--on-navy);margin-top:16px;font-size:17px;max-width:46ch}
 .cta-actions{display:flex;flex-direction:column;gap:12px;margin-top:28px}
 .cta-actions .row{display:flex;gap:12px;flex-wrap:wrap}
+.cta-actions .btn{max-width:100%;white-space:normal;text-align:center;justify-content:center}
 .cta-card{background:#fff;color:var(--ink);border-radius:var(--r-surface);padding:28px;box-shadow:var(--shadow-lg)}
 .cta-card h3{font-size:21px}
 .cta-card .sub{color:var(--muted);font-size:14px;margin:6px 0 18px}
@@ -245,7 +246,7 @@ a{text-decoration:none;color:inherit}
 @media(max-width:860px){.cta-inner{grid-template-columns:1fr;gap:32px}}
 
 /* ============ LEADERSHIP ============ */
-.lead-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.lead-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:920px;margin:0 auto}
 .person{display:block}
 .person:hover h3{color:var(--accent)}
 .person{text-align:center}
@@ -254,7 +255,7 @@ a{text-decoration:none;color:inherit}
 .person:hover .im img{filter:none}
 .person .im::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(20,24,60,.24));mix-blend-mode:multiply;opacity:.5}
 .person h3{font-size:15.5px}
-.person span{color:var(--accent);font-size:13px;font-weight:500;font-family:Manrope}
+.person span{display:block;line-height:1.4;margin-top:2px;color:var(--accent);font-size:13px;font-weight:500;font-family:Manrope}
 @media(max-width:900px){.lead-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:520px){.lead-grid{grid-template-columns:1fr 1fr}}
 
