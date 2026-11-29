@@ -1700,21 +1700,41 @@ function svcFallbackAnchor(doc) {
 
   /* word-by-word headlines. Words stay whole (Arabic letters keep joining),
      the text is unchanged for screen readers, inline tags like <em> survive. */
+  /* On Arabic pages each word box is a neutral inline-block, so a run of
+     English words (e.g. "EMC Calvin Klein") would be laid out right-to-left
+     and read backwards. Runs of Latin words, plus numbers that follow them,
+     go inside one dir="ltr" span so they keep their order. */
+  function isLatin(p) { return /[A-Za-z]/.test(p) && !/[؀-ۿ]/.test(p.replace(/[،؛؟]+$/, '')); }
+  function isNum(p) { return /^[0-9][0-9.,–-]*$/.test(p); }
   function split(el) {
     if (!el || el.classList.contains('split')) return;
-    var i = 0;
+    var i = 0, rtl = getComputedStyle(el).direction === 'rtl';
     (function walk(node) {
       [].slice.call(node.childNodes).forEach(function (n) {
         if (n.nodeType === 3) {
-          var frag = doc.createDocumentFragment();
+          var frag = doc.createDocumentFragment(), run = null, gap = false;
           n.nodeValue.split(/(\s+)/).forEach(function (p) {
             if (!p) return;
-            if (/^\s+$/.test(p)) { frag.appendChild(doc.createTextNode(' ')); return; }
+            if (/^\s+$/.test(p)) { gap = true; return; }
             var w = doc.createElement('span'), wi = doc.createElement('span');
             w.className = 'w'; wi.className = 'wi'; wi.textContent = p;
             wi.style.setProperty('--i', i++);
-            w.appendChild(wi); frag.appendChild(w);
+            w.appendChild(wi);
+            if (rtl && (isLatin(p) || (run && isNum(p)))) {
+              if (run) { if (gap) run.appendChild(doc.createTextNode(' ')); }
+              else {
+                if (gap) frag.appendChild(doc.createTextNode(' '));
+                run = doc.createElement('span'); run.dir = 'ltr'; frag.appendChild(run);
+              }
+              run.appendChild(w);
+            } else {
+              run = null;
+              if (gap) frag.appendChild(doc.createTextNode(' '));
+              frag.appendChild(w);
+            }
+            gap = false;
           });
+          if (gap) frag.appendChild(doc.createTextNode(' '));
           node.replaceChild(frag, n);
         } else if (n.nodeType === 1 && n.tagName !== 'BR' && n.tagName !== 'SVG') {
           walk(n);
