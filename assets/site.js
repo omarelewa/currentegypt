@@ -1240,6 +1240,11 @@
       en: 'Section through the block: three floors totalling about 8,000 m&sup2;, on a 300-ton steel structure.',
       ar: 'مقطع في المبنى: ثلاثة طوابق بإجمالي نحو 8,000 م²، على هيكل معدني بوزن 300 طن.'
     },
+    'project-cotton-club': {
+      type: 'floors', floors: 4, height: 4.5,
+      en: 'Section through the block: ground plus three floors of 1,400 m&sup2; each, on a 200-ton steel structure.',
+      ar: 'مقطع في المبنى: دور أرضي وثلاثة طوابق بمساحة 1,400 م² لكل منها، على هيكل معدني بوزن 200 طن.'
+    },
     'project-emc-calvin-klein': {
       type: 'floors', floors: 2, height: 4.5,
       en: 'Section through the block: two floors totalling 4,500 m&sup2;, on a 250-ton steel structure.',
