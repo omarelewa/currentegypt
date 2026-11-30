@@ -2584,3 +2584,97 @@ function svcFallbackAnchor(doc) {
   addEventListener('resize', draw, { passive: true });
   draw();
 })();
+
+/* ==========================================================================
+   Service pages, 3D section model (2026-11). On a page with .svc3d, capable
+   devices get a pinned full-width band where scrolling builds the service
+   as a section model (assets/scenes/<data-scene>.js, on assets/scene3d.js).
+   The decision waits for an idle moment and only lengthens the page below
+   the viewport; reload and Back restore it at once. Otherwise, and with
+   reduced motion, the "How we deliver it" cards stay as they are.
+   ========================================================================== */
+(function svcScene() {
+  'use strict';
+  var doc = document, root = doc.documentElement, scope = doc.querySelector('.svc3d');
+  if (!scope) return;
+  var fig = scope.querySelector('.mg-scope-fig');
+  var keys = [].slice.call(scope.querySelectorAll('.mg-scope-key li'));
+  var name = scope.getAttribute('data-scene') || '';
+  if (!fig || !keys.length || !/^[a-z-]+$/.test(name)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var AR = root.getAttribute('dir') === 'rtl';
+  var anchor = scope.parentNode.querySelector('.steps') || scope.parentNode;
+  var pinned = false, model = null, loading = false, ticking = false, last = -1;
+
+  var KEY = 'mg3d:' + location.pathname, nav = '';
+  try { nav = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {}
+  function remembered(v) {
+    try { if (v === undefined) return sessionStorage.getItem(KEY) === '1'; sessionStorage.setItem(KEY, v ? '1' : '0'); }
+    catch (e) { return false; }
+  }
+  function can3d(again) {
+    if (/[?&]no3d\b/.test(location.search)) return false;
+    if (!('IntersectionObserver' in window) || !window.WebGLRenderingContext) return false;
+    if (!(window.CSS && CSS.supports && CSS.supports('height', '1svh'))) return false;
+    var conn = navigator.connection || {};
+    if (conn.saveData || (navigator.deviceMemory && navigator.deviceMemory < 3) ||
+        (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return false;
+    if (!again && anchor.getBoundingClientRect().top < (innerHeight || 800)) return false;
+    try {
+      var c = doc.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (!gl) return false;
+      var lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+    } catch (e) { return false; }
+    return true;
+  }
+  /* reach the viewport edges from inside the article column */
+  function bleed() {
+    var r = scope.parentNode.getBoundingClientRect(), dw = root.clientWidth;
+    scope.style.width = dw + 'px';
+    scope.style[AR ? 'marginRight' : 'marginLeft'] = -Math.round(AR ? dw - r.right : r.left) + 'px';
+  }
+  function decide(again) {
+    if (pinned || !can3d(again)) return;
+    pinned = true;
+    remembered(true);
+    bleed();
+    root.classList.add('has-3d');
+    new IntersectionObserver(function (es, io) {
+      if (es[0].isIntersecting) { io.disconnect(); load(); }
+    }, { rootMargin: '120% 0px' }).observe(scope);
+    last = -1; measure();
+  }
+  function measure() {
+    ticking = false;
+    if (!pinned) return;
+    var vh = innerHeight || 800, t = scope.getBoundingClientRect();
+    var p = Math.max(0, Math.min(1, -t.top / Math.max(1, t.height - vh)));
+    if (p === last) return;
+    last = p;
+    var N = keys.length, now = Math.min(N - 1, Math.max(0, Math.floor((p - 0.04) / ((0.97 - 0.04) / N))));
+    keys.forEach(function (li, i) {
+      li.classList.toggle('lit', i < now || p >= 0.97);
+      li.classList.toggle('now', i === now && p < 0.97);
+    });
+    if (model) model.set(p);
+  }
+  function load() {
+    if (loading) return;
+    loading = true;
+    var imp;
+    try { imp = new Function('u', 'return import(u)'); } catch (e) { return; }
+    imp(new URL('assets/scenes/' + name + '.js?v=1', doc.baseURI).href).then(function (mod) {
+      model = mod.mount(fig, { onLost: function () { model = null; } });
+      model.set(Math.max(0, last));
+    }).catch(function () { /* the captions still carry the stages */ });
+  }
+  if ((nav === 'reload' || nav === 'back_forward') && remembered()) decide(true);
+  else if (window.requestIdleCallback) requestIdleCallback(function () { decide(false); }, { timeout: 1500 });
+  else setTimeout(function () { decide(false); }, 300);
+
+  addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(measure); }
+  }, { passive: true });
+  addEventListener('resize', function () { if (pinned) bleed(); measure(); }, { passive: true });
+})();

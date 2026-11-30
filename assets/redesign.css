@@ -2485,3 +2485,20 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
   .has-3d .mg-scope-key{align-content:start}
 }
 @media print{.mg-3d{display:none}.has-3d .mg-scope{height:auto}.has-3d .mg-scope-pin{position:static;height:auto}}
+/* --- service pages 3D (2026-11) ---------------------------------------------
+   Each pilot service page carries .svc3d after its "How we deliver it" cards.
+   Hidden until site.js decides on 3D; then it replaces the cards (which stay
+   the fallback) and breaks out of the article column into a full-width navy
+   band. site.js sets its width and inline-start margin to reach the viewport
+   edges; the column gets min-width:0 so the band does not widen its track.
+   The band sits above the sticky quote card while it passes. */
+.svc3d{display:none}
+.has-3d .detail .steps,.has-3d .mg-comm{display:none}
+.has-3d .detail > div:first-child{min-width:0}
+.has-3d .svc3d{display:block;position:relative;z-index:3;background:var(--ink);color:#fff;
+  margin:clamp(20px,3vw,32px) 0 clamp(28px,4vw,44px)}
+.has-3d .svc3d .mg-scope-pin{max-width:var(--container);margin:0 auto;
+  padding-left:clamp(16px,4vw,28px);padding-right:clamp(16px,4vw,28px)}
+.has-3d .svc3d .mg-scope-key li{color:#fff;font-size:inherit}
+@media print{.has-3d .svc3d{display:none}.has-3d .detail .steps{display:block}}
+
