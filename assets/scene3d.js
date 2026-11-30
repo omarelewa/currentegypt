@@ -156,6 +156,15 @@ export function stage(fig, opts, def) {
   def.build(k);
   parts.forEach(function (q, i) { q.order = i / parts.length; });
 
+  /* the whole model at full size: on narrow screens the camera keeps it in frame */
+  var BOX = new THREE.Box3(), BC = new THREE.Vector3(), CORNERS = [];
+  var pb = new THREE.Box3();                 /* built volume only: flat yards and site plates don't count */
+  parts.forEach(function (q) { pb.setFromObject(q.pivot); if (pb.max.y - pb.min.y >= 0.3) BOX.union(pb); });
+  if (BOX.isEmpty()) parts.forEach(function (q) { BOX.expandByObject(q.pivot); });
+  BOX.getCenter(BC);
+  for (var ci = 0; ci < 8; ci++) CORNERS.push(new THREE.Vector3(ci & 1 ? BOX.max.x : BOX.min.x, ci & 2 ? BOX.max.y : BOX.min.y, ci & 4 ? BOX.max.z : BOX.min.z));
+  var pv = new THREE.Vector3();
+
   var KEYS = def.keys;
   function camAt(p) {
     var i = 0;
@@ -174,14 +183,37 @@ export function stage(fig, opts, def) {
     raf = 0;
     if (!alive || lost || !w || !h) return;
     var aspect = w / h, c = camAt(p), wd = def.wide || [120, 150];
-    var wide = Math.max(wd[0], wd[1] / aspect);
-    var az = THREE.MathUtils.degToRad(c[4]), el = THREE.MathUtils.degToRad(c[5]), dist = wide * c[3];
+    /* keys are framed at 3:2; narrower boxes keep that horizontal view */
+    var wide = Math.max(wd[0], wd[1] / 1.5) * Math.max(1, 1.5 / aspect);
+    var n = clamp((1.15 - aspect) / 0.45);     /* 0 on landscape boxes, 1 on a phone */
+    var az = THREE.MathUtils.degToRad(c[4]), el = THREE.MathUtils.degToRad(Math.min(60, c[5] + 8 * n)), dist = wide * c[3];
     target.set(c[0], c[1], c[2]);
     camera.aspect = aspect;
-    camera.position.set(target.x + dist * Math.cos(el) * Math.cos(az), target.y + dist * Math.sin(el),
-      target.z + dist * Math.cos(el) * Math.sin(az));
-    camera.lookAt(target);
     camera.updateProjectionMatrix();
+    function place(d) {
+      camera.position.set(target.x + d * Math.cos(el) * Math.cos(az), target.y + d * Math.sin(el),
+        target.z + d * Math.cos(el) * Math.sin(az));
+      camera.lookAt(target);
+      camera.updateMatrixWorld();
+    }
+    /* portrait: centre on the building and frame its full width, no crop and no slack */
+    if (n > 0) {
+      target.lerp(BC, 0.8 * n);
+      var fd = dist;
+      for (var it = 0; it < 8; it++) {
+        place(fd);
+        var m = 0;
+        for (var ci = 0; ci < 8; ci++) {
+          pv.copy(CORNERS[ci]).project(camera);
+          m = pv.z > 1 ? 3 : Math.max(m, Math.abs(pv.x) / 0.92, Math.abs(pv.y) / 0.92);
+          if (m >= 3) break;
+        }
+        if (Math.abs(m - 1) < 0.015) break;
+        fd *= Math.max(0.5, Math.min(m, 3));
+      }
+      dist += (fd - dist) * n;
+    }
+    place(dist);
 
     var active = Math.min(N - 1, Math.max(0, Math.floor((p - LEAD) / SPAN)));
     var sd = stageP(drawStage);

@@ -10,7 +10,7 @@
      6 handover     hold points signed off; the section still shows the chamber below
    The ground stops just short of the cut, so only the built structure
    (shoring, raft, walls, slab) gets a cobalt cut face. */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var GL = 14;                                     // ground level (the block sits on the table)
 var X0 = -22, X1 = 22, Z0 = -26, ZC = -0.15;     // block extent; soil stops short of the cut

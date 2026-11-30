@@ -8,7 +8,7 @@
      4 overlap       the front warehouse builds while the next one is framing
                      and the third is still a drawing
      5 handover      all three finished, the road paved, the lights on */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var H = 8, R = 10;                                   // eave and ridge
 var A = [-42, -18, -46, -26], C = [18, 42, -46, -26]; // whole warehouses: x0 x1 z0 z1

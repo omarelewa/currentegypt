@@ -9,7 +9,7 @@
      4 roofs       a pre-engineered steel roof over the hall
      5 envelope    facades, cladding, risers and rooftop plant
      6 handover    the crane leaves; road, parking and trees; windows light */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var D = 16;                                              // building depth to the cut
 var A = { x0: -40, x1: -22, bays: [-40, -34, -28, -22], fl: 4, h: 3.6 };   // offices

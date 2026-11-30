@@ -9,7 +9,7 @@
      4 steel        steel columns, edge beams and bracing erected on the concrete
      5 free spans   long trusses across the top floor, purlins, no internal columns
      6 handover     survey marks at every column head; each stage signed off in turn */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var GX = [-18, -6, 6, 18], GZ = [0, -10, -20];   // column grid; the front row is cut through
 var G = 2.2, L1 = 7.4, L2 = 12.6, TS = 0.6;       // ground slab top, floor levels, slab depth

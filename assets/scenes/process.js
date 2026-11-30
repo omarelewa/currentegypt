@@ -8,7 +8,7 @@
      4 crane & envelope  runway, crane bridge, cladding, gables, roll-up door
      5 pipe racks        rack frames and pipes, plinths take their equipment
      6 load test         the crane travels and lifts; the hall lights up */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var L = 30, W = 18, H = 16, R = 18.5;
 var FX = [-30, -20, -10, 0, 10, 20, 30];

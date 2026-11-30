@@ -7,7 +7,7 @@
      3 docks       dock doors and canopy; racking rows fill the hall
      4 interiors   office partitions, desks and ceilings; ducts and risers
      5 handover    lights on, dock doors roll up, trucks back onto the docks */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var OX0 = -24, OX1 = -6, OZ = -16;                 // office block
 var HX0 = -6, HX1 = 30, HZ = -24, H = 10, R = 12;  // hall: back eave, ridge at the cut

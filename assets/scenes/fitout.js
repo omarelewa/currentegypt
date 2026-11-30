@@ -9,7 +9,7 @@
      4 finishes    timber floor, boarded partitions, slatted wall, joinery
      5 FF&E        desks, chairs, meeting table, reception desk, the sign
      6 handover    snag marks clear, the lights and the sign come on */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var L = 10.2, D = 10.2, C = 3.2, S = 0.4;          // half width, depth, ceiling, slab top
 

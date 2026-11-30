@@ -8,7 +8,7 @@
      4 fire         sprinkler main and branches; alarm points
      5 networks     transformer, genset and tank outside; buried lines in
      6 commission   each system lights in turn, then the bay lights come on */
-import { stage, ease, clamp } from '../scene3d.js?v=1';
+import { stage, ease, clamp } from '../scene3d.js?v=2';
 
 var L = 12, W = 12, H = 8, R = 10;                 // half length, depth to the cut, eave, ridge
 var FX = [-12, -4, 4, 12];                         // frame lines: three bays
