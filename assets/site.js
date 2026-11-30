@@ -1127,7 +1127,7 @@
        isometric above stays in the pinned stage on the same progress. */
     var pinned = can3d();
     var model = null, loading = false;
-    if (pinned) root.classList.add('has-3d');
+    if (pinned) doc.documentElement.classList.add('has-3d');
 
     function can3d() {
       if (/[?&]no3d\b/.test(location.search)) return false;

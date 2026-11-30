@@ -201,7 +201,7 @@ export function mount(fig, opts) {
     var t = ease(clamp(p));
     var az = THREE.MathUtils.degToRad(34 + 22 * t), el = THREE.MathUtils.degToRad(27 - 5 * t);
     var aspect = w / h;
-    var dist = 72 * Math.max(1, 1.35 / aspect) * (1.06 - 0.06 * t);
+    var dist = 58 * Math.max(1, 1.32 / aspect) * (1.06 - 0.06 * t);
     camera.aspect = aspect;
     camera.position.set(
       target.x + dist * Math.cos(el) * Math.cos(az),
@@ -217,7 +217,7 @@ export function mount(fig, opts) {
       m.ghost.opacity = 0.26 * (1 - ease(sp));
       m.edge.color.setHex(lit ? COBALT : INK);
       m.edge.opacity = sp <= 0 ? 0 : lit ? 0.95 : 0.22;
-      m.solid.emissiveIntensity = lit ? 0.16 : 0;
+      m.solid.emissiveIntensity = lit ? (s === 2 ? 0.45 : 0.18) : 0;
     }
     for (var i = 0; i < parts.length; i++) {
       var q = parts[i], spq = clamp((p - LEAD - q.stage * SPAN) / SPAN);
