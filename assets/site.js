@@ -1086,8 +1086,8 @@
      The four-item key beside it is already on the page in both languages, so
      the scrub lights those rather than introducing labels of its own. */
   function isoScrub() {
-    var fig = doc.querySelector('.mg-scope-fig');
-    var scope = doc.querySelector('.mg-scope');
+    var scope = doc.querySelector('.mg-scope:not(.svc3d)');   /* homepage only; service bands run their own scene */
+    var fig = scope && scope.querySelector('.mg-scope-fig');
     if (!fig || !scope) return;
 
     fig.innerHTML =
@@ -2127,7 +2127,7 @@ function svcFallbackAnchor(doc) {
 
   /* scope drawing (built by isoScrub): lines draw in instead of fading,
      and pointing at a step in the list isolates its stage */
-  var scope = doc.querySelector('.mg-scope');
+  var scope = doc.querySelector('.mg-scope:not(.svc3d)');
   var fig = scope && scope.querySelector('.mg-scope-fig');
   if (fig && fig.querySelector('.mg-iso-stage')) {
     [].slice.call(fig.querySelectorAll('.mg-iso-stage path')).forEach(function (pth) {
