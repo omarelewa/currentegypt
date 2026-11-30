@@ -2664,7 +2664,7 @@ function svcFallbackAnchor(doc) {
     loading = true;
     var imp;
     try { imp = new Function('u', 'return import(u)'); } catch (e) { return; }
-    imp(new URL('assets/scenes/' + name + '.js?v=2', doc.baseURI).href).then(function (mod) {
+    imp(new URL('assets/scenes/' + name + '.js?v=3', doc.baseURI).href).then(function (mod) {
       model = mod.mount(fig, { onLost: function () { model = null; } });
       model.set(Math.max(0, last));
     }).catch(function () { /* the captions still carry the stages */ });

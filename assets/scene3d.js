@@ -196,9 +196,12 @@ export function stage(fig, opts, def) {
       camera.lookAt(target);
       camera.updateMatrixWorld();
     }
-    /* portrait: centre on the building and frame its full width, no crop and no slack */
-    if (n > 0) {
-      target.lerp(BC, 0.8 * n);
+    /* portrait: centre on the building and frame its full width, no crop and no slack.
+       Any screen: medium and wide shots (key distance over 0.5) never cut the building;
+       tighter keys are detail shots and keep their crop. */
+    var sh = clamp((c[3] - 0.5) / 0.2), g = Math.max(n, sh);
+    if (g > 0) {
+      target.lerp(BC, 0.8 * g);
       var fd = dist;
       for (var it = 0; it < 8; it++) {
         place(fd);
@@ -211,7 +214,8 @@ export function stage(fig, opts, def) {
         if (Math.abs(m - 1) < 0.015) break;
         fd *= Math.max(0.5, Math.min(m, 3));
       }
-      dist += (fd - dist) * n;
+      if (n > 0) dist += (fd - dist) * n;
+      if (fd > dist) dist += (fd - dist) * sh;
     }
     place(dist);
 

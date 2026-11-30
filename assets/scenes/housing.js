@@ -8,7 +8,7 @@
      4 MEP/finishes risers and AC units, floor finishes, kitchens in the cut units
      5 roads        the back street, the shared clubhouse and the trees
      6 handover     the windows light up, unit by unit */
-import { stage, ease, clamp } from '../scene3d.js?v=2';
+import { stage, ease, clamp } from '../scene3d.js?v=3';
 
 var VX = [-30, -20, -10];                         // villa west edges (8 m wide)
 var VW = 8, VD = 10, FH = 3.3;                    // villa width, depth, floor height

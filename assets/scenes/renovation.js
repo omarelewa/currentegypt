@@ -9,7 +9,7 @@
      4 extension    portal frames, eave, purlins, cladding, the far gable
      5 MEP retrofit tray and duct carried across the joint into the new hall
      6 handover     machines in, the new hall's lights come on: one building */
-import { stage, ease, clamp } from '../scene3d.js?v=2';
+import { stage, ease, clamp } from '../scene3d.js?v=3';
 
 var OX = [-30, -23, -16, -9, -2];                 // old frame lines (concrete)
 var OW = 16, OH = 8;                              // old depth to the cut, roof soffit
