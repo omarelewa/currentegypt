@@ -2603,7 +2603,7 @@ function svcFallbackAnchor(doc) {
   if (!fig || !keys.length || !/^[a-z-]+$/.test(name)) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var AR = root.getAttribute('dir') === 'rtl';
-  var anchor = scope.parentNode.querySelector('.steps') || scope.parentNode;
+  var anchor = scope.parentNode.querySelector('.steps') || scope.previousElementSibling || scope;
   var pinned = false, model = null, loading = false, ticking = false, last = -1;
 
   var KEY = 'mg3d:' + location.pathname, nav = '';
