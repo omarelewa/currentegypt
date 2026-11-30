@@ -2426,7 +2426,8 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
    no 3D, .mg-scope-pin steps aside (display:contents) and the isometric
    layout above is unchanged. With .has-3d (set by site.js before the
    module loads) the block becomes a pinned track: one screen held while
-   about two screens of scroll build the model. */
+   about two and a half screens of scroll take the job from inquiry to
+   handover. The five step cards that used to follow are now its stages. */
 .mg-scope-pin{display:contents}
 .mg-scope-key .t{display:grid;gap:3px}
 .mg-scope-key .t b{font-weight:700;color:#fff}
@@ -2437,7 +2438,7 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
 .mg-scope-key .pf a:hover,.mg-scope-key .pf a:focus-visible{text-decoration-color:var(--cobalt-lt)}
 [dir="rtl"] .mg-scope-key .pf{font-family:'IBM Plex Sans Arabic','Plex Arabic Fallback',system-ui,sans-serif}
 
-.has-3d .mg-scope{display:block;height:300svh;margin:18px 0 30px}
+.has-3d .mg-scope{display:block;height:350svh;margin:18px 0 0}
 .has-3d .mg-scope-pin{position:sticky;top:0;height:100svh;display:grid;
   grid-template-columns:1.45fr .55fr;gap:clamp(20px,3vw,48px);align-items:center}
 .has-3d .mg-scope-fig{height:min(80svh,660px)}
@@ -2447,7 +2448,9 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
   transition:opacity .6s var(--ease-out)}
 .mg-3d-ready .mg-3d{opacity:1}
 .mg-3d-ready svg{opacity:0}
-.has-3d .mg-scope-key{gap:18px}
+.has-3d .mg-scope-key{gap:12px}
+.has-3d .mg-scope-key .t b{font-size:14.5px}
+.has-3d .mg-scope-key .pf{font-size:13px;line-height:1.45}
 .has-3d .mg-scope.in .mg-scope-key li{opacity:.3;transition:opacity .45s var(--ease-out)}
 .has-3d .mg-scope.in .mg-scope-key li.lit{opacity:.7}
 .has-3d .mg-scope.in .mg-scope-key li.now{opacity:1}
@@ -2456,7 +2459,7 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
 
 /* phones and small tablets: model above, only the stage being built below */
 @media(max-width:860px){
-  .has-3d .mg-scope{height:280svh}
+  .has-3d .mg-scope{height:330svh}
   .has-3d .mg-scope-pin{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;
     align-items:stretch;gap:8px;padding:calc(64px + 8px) 0 calc(86px + env(safe-area-inset-bottom))}
   .has-3d .mg-scope-fig{height:auto;min-height:0}

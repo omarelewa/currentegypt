@@ -1111,8 +1111,8 @@
     var stages = [].slice.call(fig.querySelectorAll('.mg-iso-stage'));
     var keys = [].slice.call(scope.querySelectorAll('.mg-scope-key li'));
     /* iso stages: 0 ground, 1 slab, 2 frame, 3 roof, 4 MEP run, 5 envelope.
-       The stage each of the five key rows lights at: */
-    var AT = [1, 2, 4, 5, 5];
+       The stage each of the seven key rows (inquiry to handover) lights at: */
+    var AT = [0, 0, 1, 1, 3, 5, 5];
     function apply(n) {
       stages.forEach(function (g, i) { g.classList.toggle('on', i <= n); });
       keys.forEach(function (li, i) { li.classList.toggle('lit', n >= AT[i]); });
@@ -1187,7 +1187,8 @@
       if (p === last) return;
       last = p;
       if (pinned) {
-        var now = Math.min(4, Math.max(0, Math.floor((p - 0.05) / 0.184)));
+        /* same stage maths as build3d.js: a short lead, then equal stages */
+        var N = keys.length, now = Math.min(N - 1, Math.max(0, Math.floor((p - 0.04) / ((0.97 - 0.04) / N))));
         keys.forEach(function (li, i) {
           li.classList.toggle('lit', i < now || p >= 0.97);
           li.classList.toggle('now', i === now && p < 0.97);
@@ -1206,7 +1207,7 @@
       /* import() is new syntax; behind Function so older parsers still read
          this file, and any failure leaves the isometric in place */
       try { imp = new Function('u', 'return import(u)'); } catch (e) { return; }
-      imp(new URL('assets/build3d.js?v=3', doc.baseURI).href).then(function (mod) {
+      imp(new URL('assets/build3d.js?v=6', doc.baseURI).href).then(function (mod) {
         model = mod.mount(fig, {
           onLost: function () { model = null; }
         });
