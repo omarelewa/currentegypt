@@ -138,7 +138,7 @@ export function mount(fig, opts) {
   var pegSpots = [];
   WX.forEach(function (x) { pegSpots.push([x, WK.z0], [x, WK.z1]); });
   CAMP.xs.forEach(function (x) { CAMP.zs.forEach(function (z) { pegSpots.push([x, z]); }); });
-  pegSpots.push([58, -34], [70, -34], [58, -6], [70, -6], [-50, 18]);
+  pegSpots.push([58, -34], [70, -34], [58, -6], [70, -6], [-50, 22]);
   var pegs = pegSpots.map(function (s, i) {
     var g = new THREE.Group(); g.position.set(s[0], 0, s[1]);
     var a = new THREE.Mesh(pegGeo, pegMat), b = new THREE.Mesh(capGeo, capMat);
@@ -217,7 +217,7 @@ export function mount(fig, opts) {
   seg = [0.12, 0.6];
   flat(3, 60, -6, 43, -6, 1.4, 0.15, 0, 0.45);                           // trenches: utilities to workshop
   flat(3, 58, ROADZ + 6, -50, ROADZ + 6, 1.4, 0.15, 0.2, 0.7);           // along the road to the camp
-  flat(3, -50, ROADZ + 6, -50, 11.5, 1.4, 0.15, 0.85, 0.15);
+  flat(3, -45.5, ROADZ + 6, -45.5, -13, 1.4, 0.15, 0.8, 0.2);           // and up between the camp blocks
   seg = [0.35, 0.85];
   WX.forEach(function (x, i) {
     [WK.z0, WK.z1].forEach(function (z, j) { block(3, x, z, 2.4, 1, 2.4, i * 0.05 + j * 0.02, 0.3); });
@@ -227,8 +227,8 @@ export function mount(fig, opts) {
   CAMP.xs.forEach(function (x, i) {
     CAMP.zs.forEach(function (z, j) { block(3, x, z, 6.5, 0.4, 16, i * 0.08 + j * 0.04, 0.4); });
   });
-  block(3, -50, 18, 26, 0.4, 14, 0.4, 0.4);
-  block(3, 64, -20, 22, 0.4, 36, 0.5, 0.4);
+  block(3, -50, 22, 26, 0.4, 14, 0.4, 0.4);
+  block(3, 64, -22.5, 22, 0.4, 55, 0.5, 0.4);
 
   /* 4  structure: the workshop's steel, then the camp set in place */
   seg = [0, 0.72];
@@ -261,7 +261,7 @@ export function mount(fig, opts) {
   CAMP.xs.forEach(function (x, i) {
     CAMP.zs.forEach(function (z, j) { block(4, x, z, 5.5, 3.2, 14.5, i * 0.1 + j * 0.05, 0.35, 0.4); });
   });
-  block(4, -50, 18, 24, 4.6, 12, 0.55, 0.4, 0.4);                                 // dining and kitchen
+  block(4, -50, 22, 24, 4.6, 12, 0.55, 0.4, 0.4);                                 // dining and kitchen
 
   /* 5  MEP and utilities, then the envelope */
   seg = [0, 0.45];
@@ -269,7 +269,7 @@ export function mount(fig, opts) {
   member(5, [64, 0.4, -21], [64, 8.4, -21], 8, 8, 0.1, 0.4, 'cyl');
   block(5, 58.5, -8, 7, 3.4, 9, 0.25, 0.35, 0.4);                                 // water treatment
   block(5, 69.5, -8, 7, 3.4, 9, 0.3, 0.35, 0.4);                                  // sewage treatment
-  member(5, [64, 0.4, 3], [64, 2.6, 3], 7, 7, 0.35, 0.35, 'cyl');                  // clarifier
+  member(5, [64, 0.4, 0.5], [64, 2.6, 0.5], 7, 7, 0.35, 0.35, 'cyl');                  // clarifier
   [-46, -41].forEach(function (z, i) { block(5, 64, z, 9, 2.8, 2.6, 0.45 + i * 0.08, 0.3, 0.4); }); // generators
   member(5, [WK.x0 + 2, 7.8, WK.z0 + 4], [WK.x1 - 2, 7.8, WK.z0 + 4], 0.2, 1, 0.2, 0.5);           // cable tray
   member(5, [WK.x0 + 2, 8.1, WZ + 4], [WK.x1 - 2, 8.1, WZ + 4], 1.1, 1.1, 0.3, 0.5, 'cyl');       // duct
@@ -296,7 +296,7 @@ export function mount(fig, opts) {
   [-3, 27].forEach(function (x, i) { member(6, [x, 7.4, WK.z1 + 0.5], [x, P, WK.z1 + 0.5], 7, 0.14, i * 0.06, 0.3); });
   block(6, 12, WK.z1 + 2.5, 50, 0.2, 3, 0, 0.3);                                  // apron to the road
   block(6, 45, 31, 50, 0.2, 26, 0.15, 0.35);                                      // laydown yard
-  block(6, -40, 31, 34, 0.2, 18, 0.18, 0.35);                                     // parking
+  block(6, -40, 42, 34, 0.2, 14, 0.18, 0.35);                                     // parking
   block(6, 9, 49, 7, 3.6, 5, 0.25, 0.3);                                          // gatehouse
   var fence = [[[-SX, SZ], [-5, SZ]], [[5, SZ], [SX, SZ]], [[SX, SZ], [SX, -SZ]], [[SX, -SZ], [-SX, -SZ]], [[-SX, -SZ], [-SX, SZ]]];
   /* the fence: see-through mesh panels under a solid top rail */
@@ -323,13 +323,16 @@ export function mount(fig, opts) {
   /* ---------- camera path ---------- */
   /* [progress, target x, y, z, distance (x the wide shot), azimuth, elevation] */
   var KEYS = [
-    [0.00,   0, 0,   4, 1.00, 78, 64],
-    [0.18,   0, 0,   4, 1.00, 74, 60],
-    [0.33,   0, 2,   0, 0.98, 68, 46],
-    [0.46,  -4, 0,  -2, 0.80, 62, 38],
-    [0.60,   4, 4, -12, 0.55, 56, 32],
-    [0.75,  34, 4, -14, 0.60, 44, 32],
-    [0.92,   2, 3,   2, 0.84, 58, 30],
+    /* stages start at LEAD + s * SPAN: 0.04 0.173 0.306 0.439 0.572 0.705 0.837 */
+    [0.00,   0, 0,   4, 1.00, 78, 64],   // brief: from above
+    [0.17,   0, 0,   4, 1.00, 74, 60],   // survey
+    [0.32,   0, 2,   0, 0.98, 68, 46],   // design: the drawing tilts up
+    [0.47,  -4, 0,  -2, 0.80, 62, 38],   // civil: roads and pads
+    [0.60,   6, 4, -12, 0.55, 56, 32],   // steel: the workshop frames
+    [0.675, -36, 3, -14, 0.58, 66, 32],  // the camp blocks go in
+    [0.74,  50, 4, -18, 0.58, 40, 32],   // utilities plant
+    [0.81,  12, 4, -12, 0.62, 52, 30],   // cladding on the workshop
+    [0.91,   2, 3,   2, 0.84, 58, 30],   // handover: the whole site
     [1.00,   2, 3,   2, 0.84, 60, 29]
   ];
   function camAt(p) {
