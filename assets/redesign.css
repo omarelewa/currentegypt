@@ -2420,3 +2420,53 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
   .ml-panel.open .map-list{visibility:visible;transition-delay:0s}
 }
 @media (prefers-reduced-motion:reduce){.ml-panel,.ml-toggle i{transition:none}}
+
+/* --- homepage 3D build (2026-11) ------------------------------------------
+   The scope key is five stages, each a service with a proof project. With
+   no 3D, .mg-scope-pin steps aside (display:contents) and the isometric
+   layout above is unchanged. With .has-3d (set by site.js before the
+   module loads) the block becomes a pinned track: one screen held while
+   about two screens of scroll build the model. */
+.mg-scope-pin{display:contents}
+.mg-scope-key .t{display:grid;gap:3px}
+.mg-scope-key .t b{font-weight:700;color:#fff}
+.mg-scope-key .pf{font-family:'IBM Plex Sans',system-ui,sans-serif;font-weight:400;font-size:13.5px;
+  line-height:1.5;color:var(--on-navy-mute)}
+.mg-scope-key .pf a{color:var(--on-navy);text-decoration:underline;text-decoration-color:rgba(122,157,240,.6);
+  text-underline-offset:3px;text-decoration-thickness:1px;transition:text-decoration-color .25s var(--ease)}
+.mg-scope-key .pf a:hover,.mg-scope-key .pf a:focus-visible{text-decoration-color:var(--cobalt-lt)}
+[dir="rtl"] .mg-scope-key .pf{font-family:'IBM Plex Sans Arabic','Plex Arabic Fallback',system-ui,sans-serif}
+
+.has-3d .mg-scope{display:block;height:300svh;margin:18px 0 30px}
+.has-3d .mg-scope-pin{position:sticky;top:0;height:100svh;display:grid;
+  grid-template-columns:1.45fr .55fr;gap:clamp(20px,3vw,48px);align-items:center}
+.has-3d .mg-scope-fig{height:min(80svh,660px)}
+.has-3d .mg-scope-fig svg{position:absolute;inset:0;margin:auto;max-height:100%;
+  transition:opacity .6s var(--ease-out)}
+.mg-3d{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
+  transition:opacity .6s var(--ease-out)}
+.mg-3d-ready .mg-3d{opacity:1}
+.mg-3d-ready svg{opacity:0}
+.has-3d .mg-scope-key{gap:18px}
+.has-3d .mg-scope.in .mg-scope-key li{opacity:.3;transition:opacity .45s var(--ease-out)}
+.has-3d .mg-scope.in .mg-scope-key li.lit{opacity:.7}
+.has-3d .mg-scope.in .mg-scope-key li.now{opacity:1}
+.has-3d .mg-scope-key li .k{transition:color .3s var(--ease)}
+.has-3d .mg-scope-key li.now .k{color:var(--cobalt-lt)}
+
+/* phones and small tablets: model above, only the stage being built below */
+@media(max-width:860px){
+  .has-3d .mg-scope{height:280svh}
+  .has-3d .mg-scope-pin{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;
+    align-items:stretch;gap:8px;padding:calc(64px + 8px) 0 calc(86px + env(safe-area-inset-bottom))}
+  .has-3d .mg-scope-fig{height:auto;min-height:0}
+  .has-3d .mg-scope-key{display:grid;grid-template-columns:1fr;min-height:112px;align-content:start}
+  .has-3d .mg-scope-key li{grid-area:1/1}
+  .has-3d .mg-scope.in .mg-scope-key li,.has-3d .mg-scope.in .mg-scope-key li.lit{opacity:0;visibility:hidden;
+    transition:opacity .35s var(--ease-out),visibility 0s .35s}
+  .has-3d .mg-scope.in .mg-scope-key li.now,
+  .has-3d .mg-scope.in .mg-scope-key li:last-child.lit{opacity:1;visibility:visible;transition:opacity .35s var(--ease-out) .1s}
+  .has-3d .mg-scope-key .t b{font-size:16px}
+  .has-3d .mg-scope-key .pf{font-size:14px}
+}
+@media print{.mg-3d{display:none}.has-3d .mg-scope{height:auto}.has-3d .mg-scope-pin{position:static;height:auto}}

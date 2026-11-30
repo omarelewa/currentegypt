@@ -1110,26 +1110,95 @@
 
     var stages = [].slice.call(fig.querySelectorAll('.mg-iso-stage'));
     var keys = [].slice.call(scope.querySelectorAll('.mg-scope-key li'));
-    /* stage 0 is the ground, so the four key rows map to stages 2 to 5 */
+    /* iso stages: 0 ground, 1 slab, 2 frame, 3 roof, 4 MEP run, 5 envelope.
+       The stage each of the five key rows lights at: */
+    var AT = [1, 2, 4, 5, 5];
     function apply(n) {
       stages.forEach(function (g, i) { g.classList.toggle('on', i <= n); });
-      keys.forEach(function (li, i) { li.classList.toggle('lit', n >= i + 2); });
+      keys.forEach(function (li, i) { li.classList.toggle('lit', n >= AT[i]); });
     }
     if (REDUCED.matches) { apply(stages.length - 1); return; }
 
-    var ticking = false;
+    /* ---- 3D build (2026-11) ----
+       On capable devices the band pins and scrolling drives a three.js
+       model (assets/build3d.js). The decision is made here, synchronously,
+       so the pinned track exists before the module arrives: nothing reflows
+       when it loads. Until its first frame, and again if WebGL is lost, the
+       isometric above stays in the pinned stage on the same progress. */
+    var pinned = can3d();
+    var model = null, loading = false;
+    if (pinned) root.classList.add('has-3d');
+
+    function can3d() {
+      if (/[?&]no3d\b/.test(location.search)) return false;
+      if (!('IntersectionObserver' in window) || !window.WebGLRenderingContext) return false;
+      var conn = navigator.connection || {};
+      if (conn.saveData || (navigator.deviceMemory && navigator.deviceMemory < 3) ||
+          (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return false;
+      /* never lengthen the page under someone already at or past it */
+      if (scope.getBoundingClientRect().top < (innerHeight || 800)) return false;
+      try {
+        var c = doc.createElement('canvas');
+        var gl = c.getContext('webgl2') || c.getContext('webgl');
+        if (!gl) return false;
+        var lose = gl.getExtension('WEBGL_lose_context');
+        if (lose) lose.loseContext();
+      } catch (e) { return false; }
+      return true;
+    }
+
+    var ticking = false, last = -1;
     function measure() {
       ticking = false;
-      /* Progress is measured on the drawing itself, not the whole band: the
-         band also holds the five step cards, so keying on it left the build
-         unfinished when the drawing had long since passed. Zero as the figure
-         enters from the bottom, one as it reaches the top sixth. */
-      var r = fig.getBoundingClientRect();
-      var vh = innerHeight || 800;
-      var p = (vh - r.top) / (vh * 0.85);
+      var p, vh = innerHeight || 800;
+      if (pinned) {
+        /* progress through the pinned track: 0 as it pins, 1 as it releases */
+        var t = scope.getBoundingClientRect();
+        p = -t.top / Math.max(1, t.height - vh);
+      } else {
+        /* Progress is measured on the drawing itself, not the whole band: the
+           band also holds the five step cards, so keying on it left the build
+           unfinished when the drawing had long since passed. Zero as the figure
+           enters from the bottom, one as it reaches the top sixth. */
+        var r = fig.getBoundingClientRect();
+        p = (vh - r.top) / (vh * 0.85);
+      }
       p = Math.max(0, Math.min(1, p));
-      apply(Math.round(p * (stages.length - 1)));
+      if (p === last) return;
+      last = p;
+      if (pinned) {
+        var now = Math.min(4, Math.max(0, Math.floor((p - 0.05) / 0.184)));
+        keys.forEach(function (li, i) {
+          li.classList.toggle('lit', i < now || p >= 0.97);
+          li.classList.toggle('now', i === now && p < 0.97);
+        });
+        stages.forEach(function (g, i) { g.classList.toggle('on', i <= Math.round(p * 5)); });
+        if (model) model.set(p);
+      } else {
+        apply(Math.round(p * (stages.length - 1)));
+      }
     }
+
+    function load() {
+      if (loading) return;
+      loading = true;
+      var imp;
+      /* import() is new syntax; behind Function so older parsers still read
+         this file, and any failure leaves the isometric in place */
+      try { imp = new Function('u', 'return import(u)'); } catch (e) { return; }
+      imp(new URL('assets/build3d.js?v=1', doc.baseURI).href).then(function (mod) {
+        model = mod.mount(fig, {
+          onLost: function () { model = null; }
+        });
+        model.set(Math.max(0, last));
+      }).catch(function () { /* stay on the isometric */ });
+    }
+    if (pinned) {
+      new IntersectionObserver(function (es, io) {
+        if (es[0].isIntersecting) { io.disconnect(); load(); }
+      }, { rootMargin: '120% 0px' }).observe(scope);
+    }
+
     addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(measure); }
     }, { passive: true });
