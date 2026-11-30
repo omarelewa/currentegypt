@@ -2422,7 +2422,7 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
 @media (prefers-reduced-motion:reduce){.ml-panel,.ml-toggle i{transition:none}}
 
 /* --- homepage 3D build (2026-11) ------------------------------------------
-   The scope key is five stages, each a service with a proof project. With
+   The scope key is seven stages, inquiry to handover, most with a proof project. With
    no 3D, .mg-scope-pin steps aside (display:contents) and the isometric
    layout above is unchanged. With .has-3d (set by site.js before the
    module loads) the block becomes a pinned track: one screen held while
@@ -2441,7 +2441,7 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
 .has-3d .mg-scope{display:block;height:350svh;margin:18px 0 0}
 .has-3d .mg-scope-pin{position:sticky;top:0;height:100svh;display:grid;
   grid-template-columns:1.45fr .55fr;gap:clamp(20px,3vw,48px);align-items:center}
-.has-3d .mg-scope-fig{height:min(80svh,660px)}
+.has-3d .mg-scope-fig{height:min(calc(100svh - 110px),660px)}
 .has-3d .mg-scope-fig svg{position:absolute;inset:0;margin:auto;max-height:100%;
   transition:opacity .6s var(--ease-out)}
 .mg-3d{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;
@@ -2456,22 +2456,32 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
 .has-3d .mg-scope.in .mg-scope-key li.now{opacity:1}
 .has-3d .mg-scope-key li .k{transition:color .3s var(--ease)}
 .has-3d .mg-scope-key li.now .k{color:var(--cobalt-lt)}
+/* a keyboard user reaching a dim row's link sees that row */
+.has-3d .mg-scope.in .mg-scope-key li:focus-within{opacity:1}
 
-/* phones and small tablets: model above, only the stage being built below */
+/* desktop: clear the header, which comes back on any upward scroll */
+.has-3d .mg-scope-pin{padding:76px 0 20px;box-sizing:border-box}
+
+/* one caption at a time: phones, and any screen too short for all seven.
+   Hidden by opacity only, so every proof link stays reachable by keyboard
+   and screen reader; a focused row shows itself in place of the active one. */
+@media(max-width:860px),(max-height:760px){
+  .has-3d .mg-scope-key{display:grid;grid-template-columns:1fr;min-height:112px;align-content:center}
+  .has-3d .mg-scope-key li{grid-area:1/1}
+  .has-3d .mg-scope.in .mg-scope-key li,.has-3d .mg-scope.in .mg-scope-key li.lit{opacity:0;pointer-events:none;
+    transition:opacity .35s var(--ease-out)}
+  .has-3d .mg-scope.in .mg-scope-key li.now,.has-3d .mg-scope.in .mg-scope-key li:focus-within,
+  .has-3d .mg-scope.in .mg-scope-key li:last-child.lit{opacity:1;pointer-events:auto;transition:opacity .35s var(--ease-out) .1s}
+  .has-3d .mg-scope.in .mg-scope-key:focus-within li.now:not(:focus-within){opacity:0}
+  .has-3d .mg-scope-key .t b{font-size:16px}
+  .has-3d .mg-scope-key .pf{font-size:14px}
+}
+/* phones and small tablets: model above, the caption below */
 @media(max-width:860px){
   .has-3d .mg-scope{height:330svh}
   .has-3d .mg-scope-pin{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;
     align-items:stretch;gap:8px;padding:calc(64px + 8px) 0 calc(86px + env(safe-area-inset-bottom))}
   .has-3d .mg-scope-fig{height:auto;min-height:0}
-  .has-3d .mg-scope-key{display:grid;grid-template-columns:1fr;min-height:112px;align-content:start}
-  .has-3d .mg-scope-key li{grid-area:1/1}
-  /* hidden by opacity only, so every proof link stays reachable by keyboard
-     and screen reader; a focused row shows itself */
-  .has-3d .mg-scope.in .mg-scope-key li,.has-3d .mg-scope.in .mg-scope-key li.lit{opacity:0;pointer-events:none;
-    transition:opacity .35s var(--ease-out)}
-  .has-3d .mg-scope.in .mg-scope-key li.now,.has-3d .mg-scope.in .mg-scope-key li:focus-within,
-  .has-3d .mg-scope.in .mg-scope-key li:last-child.lit{opacity:1;pointer-events:auto;transition:opacity .35s var(--ease-out) .1s}
-  .has-3d .mg-scope-key .t b{font-size:16px}
-  .has-3d .mg-scope-key .pf{font-size:14px}
+  .has-3d .mg-scope-key{align-content:start}
 }
 @media print{.mg-3d{display:none}.has-3d .mg-scope{height:auto}.has-3d .mg-scope-pin{position:static;height:auto}}

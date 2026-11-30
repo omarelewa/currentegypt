@@ -1207,7 +1207,7 @@
       /* import() is new syntax; behind Function so older parsers still read
          this file, and any failure leaves the isometric in place */
       try { imp = new Function('u', 'return import(u)'); } catch (e) { return; }
-      imp(new URL('assets/build3d.js?v=6', doc.baseURI).href).then(function (mod) {
+      imp(new URL('assets/build3d.js?v=7', doc.baseURI).href).then(function (mod) {
         model = mod.mount(fig, {
           onLost: function () { model = null; }
         });

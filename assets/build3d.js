@@ -91,6 +91,22 @@ export function mount(fig, opts) {
     -L, 0.05, W + 0.6, -L, 0.05, dz + 0.3,  L, 0.05, W + 0.6, L, 0.05, dz + 0.3,
     dx, 0.05, -W, dx, 0.05, W,  dx - tk, 0.05, -W, dx + tk, 0.05, -W,  dx - tk, 0.05, W, dx + tk, 0.05, W,
     L + 0.6, 0.05, -W, dx + 0.3, 0.05, -W,  L + 0.6, 0.05, W, dx + 0.3, 0.05, W];
+  /* the brief's figures on those lines: numbers and metres read the same
+     in both languages, so they can live in the scene */
+  function label(text, x, z, rot) {
+    var c = document.createElement('canvas'), ctx = c.getContext('2d');
+    c.width = 256; c.height = 96;
+    ctx.font = '700 56px Manrope, system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#7A9DF0'; ctx.fillText(text, 128, 50);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    var m = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.025),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false }));
+    m.rotation.set(-Math.PI / 2, 0, rot); m.position.set(x, 0.06, z);
+    scene.add(m); return m;
+  }
+  var labels = [label('30 m', 0, dz + 1.7, 0), label('16 m', dx + 1.7, 0, Math.PI / 2)];
   var dimGeo = new THREE.BufferGeometry();
   dimGeo.setAttribute('position', new THREE.Float32BufferAttribute(dv, 3));
   scene.add(new THREE.LineSegments(dimGeo, dimMat));
@@ -293,6 +309,8 @@ export function mount(fig, opts) {
     sketchMat.opacity = lerp(1, 0.35, ease(s2)) * (1 - ease(s3));
     washMat.opacity = 0.16 * ease(clamp((s0 - 0.45) / 0.4)) * (1 - ease(s2));
     dimMat.opacity = 1 * ease(clamp((s0 - 0.5) / 0.4)) * lerp(1, 0.35, ease(s2)) * (1 - ease(s6));
+
+    labels.forEach(function (l) { l.material.opacity = dimMat.opacity; });
 
     /* survey: the grid sweeps, pegs go in, the station sets up */
     grid.visible = s1 > 0;
