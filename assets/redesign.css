@@ -2462,10 +2462,12 @@ footer.foot-v2{padding:clamp(56px,8vw,104px) 0 0;font-size:15px}
   .has-3d .mg-scope-fig{height:auto;min-height:0}
   .has-3d .mg-scope-key{display:grid;grid-template-columns:1fr;min-height:112px;align-content:start}
   .has-3d .mg-scope-key li{grid-area:1/1}
-  .has-3d .mg-scope.in .mg-scope-key li,.has-3d .mg-scope.in .mg-scope-key li.lit{opacity:0;visibility:hidden;
-    transition:opacity .35s var(--ease-out),visibility 0s .35s}
-  .has-3d .mg-scope.in .mg-scope-key li.now,
-  .has-3d .mg-scope.in .mg-scope-key li:last-child.lit{opacity:1;visibility:visible;transition:opacity .35s var(--ease-out) .1s}
+  /* hidden by opacity only, so every proof link stays reachable by keyboard
+     and screen reader; a focused row shows itself */
+  .has-3d .mg-scope.in .mg-scope-key li,.has-3d .mg-scope.in .mg-scope-key li.lit{opacity:0;pointer-events:none;
+    transition:opacity .35s var(--ease-out)}
+  .has-3d .mg-scope.in .mg-scope-key li.now,.has-3d .mg-scope.in .mg-scope-key li:focus-within,
+  .has-3d .mg-scope.in .mg-scope-key li:last-child.lit{opacity:1;pointer-events:auto;transition:opacity .35s var(--ease-out) .1s}
   .has-3d .mg-scope-key .t b{font-size:16px}
   .has-3d .mg-scope-key .pf{font-size:14px}
 }

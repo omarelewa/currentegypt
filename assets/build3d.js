@@ -192,16 +192,16 @@ export function mount(fig, opts) {
   });
 
   /* ---------- camera, sizing and drawing ---------- */
-  var target = new THREE.Vector3(0, 3.2, 0), w = 0, h = 0, p = 0, raf = 0, alive = true;
+  var target = new THREE.Vector3(0, 3.2, 0), w = 0, h = 0, p = 0, raf = 0, alive = true, lost = false;
 
   function frame() {
     raf = 0;
-    if (!alive || !w || !h) return;
+    if (!alive || lost || !w || !h) return;
     /* the camera turns a little and settles as the building completes */
     var t = ease(clamp(p));
     var az = THREE.MathUtils.degToRad(34 + 22 * t), el = THREE.MathUtils.degToRad(27 - 5 * t);
     var aspect = w / h;
-    var dist = 58 * Math.max(1, 1.32 / aspect) * (1.06 - 0.06 * t);
+    var dist = Math.max(82, 78 / aspect) * (1.06 - 0.06 * t);
     camera.aspect = aspect;
     camera.position.set(
       target.x + dist * Math.cos(el) * Math.cos(az),
@@ -247,6 +247,7 @@ export function mount(fig, opts) {
 
   canvas.addEventListener('webglcontextlost', function (e) {
     e.preventDefault();
+    lost = true;
     fig.classList.remove('mg-3d-ready');
     if (opts.onLost) opts.onLost();
   });

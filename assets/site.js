@@ -1125,18 +1125,38 @@
        so the pinned track exists before the module arrives: nothing reflows
        when it loads. Until its first frame, and again if WebGL is lost, the
        isometric above stays in the pinned stage on the same progress. */
-    var pinned = can3d();
-    var model = null, loading = false;
-    if (pinned) doc.documentElement.classList.add('has-3d');
+    var pinned = false, model = null, loading = false;
+    /* the WebGL probe costs a few ms, so it waits for an idle moment; the
+       below-the-viewport check inside makes a late decision safe */
+    /* A reload or Back restores the old scroll position after this runs, so
+       a page that had the pinned track must get it again at once, or it
+       comes back a couple of screens short and lands somewhere else. */
+    var KEY = 'mg3d:' + location.pathname, nav = '';
+    try { nav = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {}
+    function remembered(v) {
+      try { if (v === undefined) return sessionStorage.getItem(KEY) === '1'; sessionStorage.setItem(KEY, v ? '1' : '0'); }
+      catch (e) { return false; }
+    }
+    function decide(again) {
+      if (pinned || !can3d(again)) return;
+      pinned = true;
+      remembered(true);
+      doc.documentElement.classList.add('has-3d');
+      new IntersectionObserver(function (es, io) {
+        if (es[0].isIntersecting) { io.disconnect(); load(); }
+      }, { rootMargin: '120% 0px' }).observe(scope);
+      last = -1; measure();
+    }
 
-    function can3d() {
+    function can3d(again) {
       if (/[?&]no3d\b/.test(location.search)) return false;
       if (!('IntersectionObserver' in window) || !window.WebGLRenderingContext) return false;
+      if (!(window.CSS && CSS.supports && CSS.supports('height', '1svh'))) return false;
       var conn = navigator.connection || {};
       if (conn.saveData || (navigator.deviceMemory && navigator.deviceMemory < 3) ||
           (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return false;
       /* never lengthen the page under someone already at or past it */
-      if (scope.getBoundingClientRect().top < (innerHeight || 800)) return false;
+      if (!again && scope.getBoundingClientRect().top < (innerHeight || 800)) return false;
       try {
         var c = doc.createElement('canvas');
         var gl = c.getContext('webgl2') || c.getContext('webgl');
@@ -1186,18 +1206,16 @@
       /* import() is new syntax; behind Function so older parsers still read
          this file, and any failure leaves the isometric in place */
       try { imp = new Function('u', 'return import(u)'); } catch (e) { return; }
-      imp(new URL('assets/build3d.js?v=1', doc.baseURI).href).then(function (mod) {
+      imp(new URL('assets/build3d.js?v=3', doc.baseURI).href).then(function (mod) {
         model = mod.mount(fig, {
           onLost: function () { model = null; }
         });
         model.set(Math.max(0, last));
       }).catch(function () { /* stay on the isometric */ });
     }
-    if (pinned) {
-      new IntersectionObserver(function (es, io) {
-        if (es[0].isIntersecting) { io.disconnect(); load(); }
-      }, { rootMargin: '120% 0px' }).observe(scope);
-    }
+    if ((nav === 'reload' || nav === 'back_forward') && remembered()) decide(true);
+    else if (window.requestIdleCallback) requestIdleCallback(function () { decide(false); }, { timeout: 1500 });
+    else setTimeout(function () { decide(false); }, 300);
 
     addEventListener('scroll', function () {
       if (!ticking) { ticking = true; requestAnimationFrame(measure); }
